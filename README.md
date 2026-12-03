@@ -148,22 +148,17 @@ A freshly imported seed contains:
 
 | Table | Seed records |
 |---|---:|
-| `employee` | 5 |
-| `users` | 3 |
-| `time_off_request` | 4 |
+| `employee` | 14 |
+| `users` | 14 |
+| `time_off_request` | 8 |
 
 These counts describe the initial demonstration data. They change as the application is used.
 
 ### Schema updates on first start
 
-The seed was created before some features were added. On the first start, Spring Boot (Hibernate) automatically:
+On the first start, Spring Boot (Hibernate) automatically creates the `audit_log` table. No manual schema changes are required.
 
-- creates the `audit_log` table
-- adds the `employee.manager_id` column used for manager assignments
-
-No manual schema changes are required.
-
-Because `manager_id` is added after the seed is imported, the demonstration employees start with no assigned manager. A manager's Employee Directory therefore appears empty until an employee is assigned to them. Workflow 1 assigns a new employee to Morgan Manager so the manager view can be demonstrated.
+The seed already includes manager assignments in `employee.manager_id`. Every employee except Taylor Admin has an assigned manager, so a manager's Employee Directory shows their assigned employees right away. For example, Morgan Manager sees Alex Employee, Tabby Watkins, and Demonstration Employee.
 
 ## 3. Configure Database Connectivity
 
@@ -253,13 +248,14 @@ The frontend is served by Spring Boot.
 
 ## 6. Demonstration Accounts
 
-The demonstration database includes three preconfigured accounts for testing the application's role-based functionality.
+The demonstration database includes 14 preconfigured accounts for testing the application's role-based functionality.
 
+The main accounts for testing each role are:
 | Username | Password | Role | Employee |
 |---|---|---|---|
-| `testadmin` | `EMS-Test-2026!` | HR_ADMIN | Taylor Admin |
-| `testmanager` | `EMS-Test-2026!` | MANAGER | Morgan Manager |
-| `testemployee` | `EMS-Test-2026!` | EMPLOYEE | Alex Employee |
+| `testadmin` | `Demo2026!` | HR_ADMIN | Taylor Admin |
+| `testmanager` | `Demo2026!` | MANAGER | Morgan Manager |
+| `testemployee` | `Demo2026!` | EMPLOYEE | Alex Employee |
 
 All three accounts use the same demonstration password and are included in `EMSBackend/database/ems_db_demo_seed.sql`.
 
@@ -366,7 +362,7 @@ The following checks were completed:
 - The SQL seed imported successfully into an empty schema.
 - The database contained the expected initial sample records.
 - Spring Boot connected to the schema, created the `audit_log` table, and started on port 8080.
-- All three demonstration accounts could sign in.
+- All demonstration accounts could sign in, except the intentionally disabled normawallis1.
 - Employee records appeared in the directory after refreshing.
 - Sign-ins and failed sign-ins were recorded in the audit log.
 - Only the HR administrator could open the audit log; the manager and employee accounts received `403 Forbidden`.
