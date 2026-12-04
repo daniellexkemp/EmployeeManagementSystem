@@ -42,14 +42,14 @@
     <!--------------- New Employee Onboarding Form --------------->
     <form id="onboardingForm" novalidate>
         <div class="form-group">
-            <label for="firstName">First Name</label>
-            <input type="text" id="firstName" name="firstName" placeholder="First Name" required>
+            <label for="firstName">First name</label>
+            <input type="text" id="firstName" name="firstName" placeholder="First name" required>
             <span class="field-error" id="firstNameError"></span>
         </div>
 
         <div class="form-group">
-            <label for="lastName">Last Name</label>
-            <input type="text" id="lastName" name="lastName" placeholder="Last Name" required>
+            <label for="lastName">Last name</label>
+            <input type="text" id="lastName" name="lastName" placeholder="Last name" required>
             <span class="field-error" id="lastNameError"></span>
         </div>
 
@@ -72,20 +72,17 @@
         </div>
 
         <div class="form-group">
-            <label for="jobTitle">Job Title</label>
-            <input type="text" id="jobTitle" name="jobTitle" placeholder="Job Title" required>
+            <label for="jobTitle">Job title</label>
+            <input type="text" id="jobTitle" name="jobTitle" placeholder="Job title" required>
             <span class="field-error" id="jobTitleError"></span>
         </div>
 
-
-<div class="form-group">
-    <label for="supervisorId">Manager</label>
-    <select id="supervisorId" name="supervisorId">
-        <option value="">No Manager Assigned</option>
-    </select>
-</div>
-
-
+        <div class="form-group">
+            <label for="supervisorId">Manager</label>
+            <select id="supervisorId" name="supervisorId">
+                <option value="">No Manager Assigned</option>
+            </select>
+        </div>
 
         <button type="submit" id="submitBtn">Complete Onboarding</button>
 

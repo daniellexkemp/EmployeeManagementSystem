@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
- */
 package com.employeemanagement.repository;
 
 import com.employeemanagement.model.Employee;
@@ -21,5 +17,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
             "LOWER(e.email) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
             "LOWER(e.department) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<Employee> searchEmployees(@Param("query") String query);
+
     List<Employee> findByManager_Id(Long managerId);
+
+    // Used to keep employee email addresses unique
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 }

@@ -6,6 +6,7 @@ import com.employeemanagement.model.CurrentUser;
 import com.employeemanagement.model.Employee;
 import com.employeemanagement.service.AuditService;
 import com.employeemanagement.service.AuthService;
+import com.employeemanagement.service.DuplicateEmailException;
 import com.employeemanagement.service.EmployeeService;
 
 import jakarta.validation.Valid;
@@ -59,88 +60,88 @@ public class EmployeeController {
         return user;
     }
 
-@GetMapping
-@PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN', 'MANAGER')")
-public List<Employee> getAll(
-        @RequestParam(required = false) String search,
-        Authentication authentication) {
-    CurrentUser user = currentUser(authentication);
+    @GetMapping
+    @PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN', 'MANAGER')")
+    public List<Employee> getAll(
+            @RequestParam(required = false) String search,
+            Authentication authentication) {
+        CurrentUser user = currentUser(authentication);
 
-    if ("MANAGER".equals(user.role())) {
-        if (user.employeeId() == null) {
-            throw new AccessDeniedException(
-                "Manager is not linked to an employee record."
-            );
+        if ("MANAGER".equals(user.role())) {
+            if (user.employeeId() == null) {
+                throw new AccessDeniedException(
+                        "Manager is not linked to an employee record."
+                );
+            }
+
+            List<Employee> supervisedEmployees =
+                    employeeService.getEmployeesByManager(user.employeeId());
+
+            if (search == null || search.isBlank()) {
+                return supervisedEmployees;
+            }
+
+            String query = search.trim().toLowerCase();
+
+            return supervisedEmployees.stream()
+                    .filter(e ->
+                            (e.getFirstName() != null &&
+                                    e.getFirstName().toLowerCase().contains(query)) ||
+                                    (e.getLastName() != null &&
+                                            e.getLastName().toLowerCase().contains(query)) ||
+                                    (e.getEmail() != null &&
+                                            e.getEmail().toLowerCase().contains(query)) ||
+                                    (e.getDepartment() != null &&
+                                            e.getDepartment().toLowerCase().contains(query))
+                    )
+                    .toList();
         }
 
-        List<Employee> supervisedEmployees =
-                employeeService.getEmployeesByManager(user.employeeId());
-
-        if (search == null || search.isBlank()) {
-            return supervisedEmployees;
-        }
-
-        String query = search.trim().toLowerCase();
-
-        return supervisedEmployees.stream()
-                .filter(e ->
-                    (e.getFirstName() != null &&
-                     e.getFirstName().toLowerCase().contains(query)) ||
-                    (e.getLastName() != null &&
-                     e.getLastName().toLowerCase().contains(query)) ||
-                    (e.getEmail() != null &&
-                     e.getEmail().toLowerCase().contains(query)) ||
-                    (e.getDepartment() != null &&
-                     e.getDepartment().toLowerCase().contains(query))
-                )
-                .toList();
+        return employeeService.searchEmployees(search);
     }
-
-    return employeeService.searchEmployees(search);
-}
-@GetMapping("/supervisors")
-@PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN')")
-public List<Employee> getSupervisor() {
-    return employeeService.getEligibleSupervisors();
-}
-  @GetMapping("/{id}")
-  @PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN', 'MANAGER')")
-public ResponseEntity<Employee> getById(
-        @PathVariable Long id,
-        Authentication authentication) {
-
-    CurrentUser user = currentUser(authentication);
-
-    if ("MANAGER".equals(user.role())) {
-        if (user.employeeId() == null) {
-            throw new AccessDeniedException(
-                "Manager is not linked to an employee record."
-            );
-        }
-
-        Employee employee = employeeService.getEmployeeById(id)
-                .orElse(null);
-
-        if (employee == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        Employee manager = employee.getManager();
-
-        if (manager == null ||
-                !user.employeeId().equals(manager.getId())) {
-            throw new AccessDeniedException(
-                "You are not authorized to view this employee."
-            );
-        }
-
-        return ResponseEntity.ok(employee);
-
+    @GetMapping("/supervisors")
+    @PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN')")
+    public List<Employee> getSupervisor() {
+        return employeeService.getEligibleSupervisors();
     }
-return employeeService.getEmployeeById(id)
-        .map(ResponseEntity::ok)
-        .orElse(ResponseEntity.notFound().build());
-}
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN', 'MANAGER')")
+    public ResponseEntity<Employee> getById(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        CurrentUser user = currentUser(authentication);
+
+        if ("MANAGER".equals(user.role())) {
+            if (user.employeeId() == null) {
+                throw new AccessDeniedException(
+                        "Manager is not linked to an employee record."
+                );
+            }
+
+            Employee employee = employeeService.getEmployeeById(id)
+                    .orElse(null);
+
+            if (employee == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            Employee manager = employee.getManager();
+
+            if (manager == null ||
+                    !user.employeeId().equals(manager.getId())) {
+                throw new AccessDeniedException(
+                        "You are not authorized to view this employee."
+                );
+            }
+
+            return ResponseEntity.ok(employee);
+
+        }
+        return employeeService.getEmployeeById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
     @GetMapping("/me")
     public ResponseEntity<Employee> getMyProfile(
@@ -192,9 +193,9 @@ return employeeService.getEmployeeById(id)
 
     @PostMapping
     @PreAuthorize("hasAnyAuthority('HR_ADMIN', 'SYS_ADMIN')")
-   public ResponseEntity<Employee> create(
-        @Valid @RequestBody Employee employee,
-        @RequestParam(required = false) Long supervisorId) {
+    public ResponseEntity<Employee> create(
+            @Valid @RequestBody Employee employee,
+            @RequestParam(required = false) Long supervisorId) {
 
         Employee saved = employeeService.createEmployee(employee, supervisorId);
 
@@ -273,5 +274,18 @@ return employeeService.getEmployeeById(id)
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    // Returns 409 Conflict when another employee already uses the email address
+    @ExceptionHandler(DuplicateEmailException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicateEmail(
+            DuplicateEmailException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "status", 409,
+                        "message", ex.getMessage()
+                ));
     }
 }
