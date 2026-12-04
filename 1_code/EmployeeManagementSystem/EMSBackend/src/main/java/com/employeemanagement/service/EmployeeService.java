@@ -1,4 +1,3 @@
-
 package com.employeemanagement.service;
 
 import com.employeemanagement.model.Employee;
@@ -16,10 +15,10 @@ public class EmployeeService {
 
     private final EmployeeRepository repository;
     private final UserRepository userRepository;
-    
+
     public EmployeeService(EmployeeRepository repository, UserRepository userRepository) {
-    this.repository = repository;
-    this.userRepository = userRepository;   
+        this.repository = repository;
+        this.userRepository = userRepository;
     }
 
     public List<Employee> getAllEmployees() {
@@ -39,30 +38,39 @@ public class EmployeeService {
     }
 
     @Transactional
-   public Employee createEmployee(Employee employee, Long supervisorId) {
+    public Employee createEmployee(Employee employee, Long supervisorId) {
+        // Each employee must have a unique email address
+        if (employee.getEmail() != null) {
+            employee.setEmail(employee.getEmail().trim());
+
+            if (repository.existsByEmailIgnoreCase(employee.getEmail())) {
+                throw new DuplicateEmailException(employee.getEmail());
+            }
+        }
+
         if (employee.getEmploymentStatus() == null
                 || employee.getEmploymentStatus().isBlank()) {
 
             employee.setEmploymentStatus("ACTIVE");
         }
-if (supervisorId != null) {
-    Employee supervisor = repository.findById(supervisorId)
-            .orElseThrow(() -> new IllegalArgumentException(
-                    "Supervisor not found: " + supervisorId));
-    
-boolean validSupervisor = userRepository
-        .findByRoleAndEnabledTrue("MANAGER")
-        .stream()
-        .anyMatch(user -> user.getEmployee() != null
-                && supervisorId.equals(user.getEmployee().getId()));
+        if (supervisorId != null) {
+            Employee supervisor = repository.findById(supervisorId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Supervisor not found: " + supervisorId));
 
-if (!validSupervisor) {
-    throw new IllegalArgumentException(
-            "Selected supervisor must have an enabled MANAGER account.");
-}
+            boolean validSupervisor = userRepository
+                    .findByRoleAndEnabledTrue("MANAGER")
+                    .stream()
+                    .anyMatch(user -> user.getEmployee() != null
+                            && supervisorId.equals(user.getEmployee().getId()));
 
-    employee.setManager(supervisor);
-}
+            if (!validSupervisor) {
+                throw new IllegalArgumentException(
+                        "Selected supervisor must have an enabled MANAGER account.");
+            }
+
+            employee.setManager(supervisor);
+        }
         return repository.save(employee);
     }
 
@@ -73,9 +81,15 @@ if (!validSupervisor) {
                         "Employee not found with id: " + id
                 ));
 
+        // The email cannot belong to a different employee
+        String email = updatedData.getEmail() == null ? null : updatedData.getEmail().trim();
+        if (email != null && repository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+            throw new DuplicateEmailException(email);
+        }
+
         employee.setFirstName(updatedData.getFirstName());
         employee.setLastName(updatedData.getLastName());
-        employee.setEmail(updatedData.getEmail());
+        employee.setEmail(email);
         employee.setPhone(updatedData.getPhone());
         employee.setDepartment(updatedData.getDepartment());
         employee.setJobTitle(updatedData.getJobTitle());
@@ -108,6 +122,11 @@ if (!validSupervisor) {
                         "Employee not found with id: " + employeeId
                 ));
 
+        // The email cannot belong to a different employee
+        if (repository.existsByEmailIgnoreCaseAndIdNot(email.trim(), employeeId)) {
+            throw new DuplicateEmailException(email.trim());
+        }
+
         employee.setEmail(email.trim());
         employee.setPhone(phone.trim());
 
@@ -127,16 +146,16 @@ if (!validSupervisor) {
     }
 
     public List<Employee> getEmployeesByManager(Long managerId) {
-    return repository.findByManager_Id(managerId);
-}
+        return repository.findByManager_Id(managerId);
+    }
 
-public List<Employee> getEligibleSupervisors() {
-    return userRepository.findByRoleAndEnabledTrue("MANAGER")
-            .stream()
-            .map(user -> user.getEmployee())
-            .filter(employee -> employee != null)
-            .toList();
-}
+    public List<Employee> getEligibleSupervisors() {
+        return userRepository.findByRoleAndEnabledTrue("MANAGER")
+                .stream()
+                .map(user -> user.getEmployee())
+                .filter(employee -> employee != null)
+                .toList();
+    }
 
 
     @Transactional

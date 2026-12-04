@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!(await requireAuth())) return;
     displayCurrentUser();
 
-    
+
     const addEmployeeLink = document.getElementById('addEmployeeLink');
-    
+
     if (addEmployeeLink && (hasRole('HR_ADMIN') || hasRole('SYS_ADMIN'))) {
 
     addEmployeeLink.style.display = '';
@@ -62,7 +62,7 @@ if (addEmployeeBtn) {
         addEmployeeBtn.hidden = true;
     }
 }
-   
+
 
     document.getElementById('exportBtn').addEventListener('click', exportCsv);
 
@@ -79,6 +79,9 @@ if (addEmployeeBtn) {
             closeModal();
         }
     });
+
+    // Open an employee's details when the page is opened from a "View employee" link
+    openEmployeeFromLink();
 });
 
 /* --------------------- Helpers --------------------------------------------- */
@@ -136,6 +139,17 @@ function fullName(employee) {
 
 function getDepartments() {
     return [...new Set(allEmployees.map(e => e.department).filter(Boolean))].sort();
+}
+
+// employees.html?view=15 opens employee 15's details, then removes the
+// parameter so refreshing the page does not reopen the popup.
+function openEmployeeFromLink() {
+    const params = new URLSearchParams(window.location.search);
+    const id = Number(params.get('view'));
+    if (!id) return;
+
+    history.replaceState(null, '', window.location.pathname);
+    openEmployee(id, 'view');
 }
 
 /* ------------------------ Directory table  ------------------------------------------ */
@@ -552,6 +566,7 @@ function friendlyError(err, action) {
     if (status === 403) return 'Only HR administrators can make changes to employee records.';
     if (status === 404) return 'This employee record could not be found. Refresh the directory and try again.';
     if (status === 400) return 'Some information was not accepted. Check the email and other fields, then save again.';
+    if (status === 409) return 'Another employee already uses this email address. Enter a different email, then save again.';
 
     const messages = {
         load: 'This employee record could not be loaded. Refresh the page and try again.',

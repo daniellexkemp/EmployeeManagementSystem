@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!(await requireAuth())) return;
     displayCurrentUser();
 
-    
+    // Load managers for the Manager dropdown
     try {
         const employees = await apiRequest('/employees/supervisors');
         const supervisorDropdown = document.getElementById('supervisorId');
@@ -23,11 +23,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (err) {
         console.error('Unable to load supervisors:', err);
     }
-
-
-
-
-
 
     // Block the form for roles that can't create employees
     if (!(await canOnboard())) {
@@ -77,14 +72,16 @@ async function handleSubmit(event) {
     submitBtn.textContent = 'Saving...';
 
     try {
-       const supervisorId = document.getElementById('supervisorId').value || null;
+        const supervisorId = document.getElementById('supervisorId').value || null;
 
-await apiRequest(
-    `/employees${supervisorId ? '?supervisorId=' + encodeURIComponent(supervisorId) : ''}`,
-    'POST',
-    { ...values, employmentStatus: 'ACTIVE' }
-);
+        const saved = await apiRequest(
+            `/employees${supervisorId ? '?supervisorId=' + encodeURIComponent(supervisorId) : ''}`,
+            'POST',
+            { ...values, employmentStatus: 'ACTIVE' }
+        );
+
         showMessage(`${values.firstName} ${values.lastName} was added to the employee directory.`, 'success');
+        addViewEmployeeLink(saved);
 
         document.getElementById('onboardingForm').reset();
     } catch (err) {
@@ -156,6 +153,18 @@ function showMessage(text, type) {
     message.hidden = false;
 }
 
+// Adds a link to the new employee's record so HR can open it right after saving
+function addViewEmployeeLink(saved) {
+    if (!saved || saved.id == null) return;
+
+    const link = document.createElement('a');
+    link.href = `employees.html?view=${encodeURIComponent(saved.id)}`;
+    link.textContent = 'View employee \u2192';
+
+    const message = document.getElementById('statusMessage');
+    message.append(' ', link);
+}
+
 // apiRequest throws the raw response body; turn it into a readable message
 function friendlyError(err) {
     let status = null;
@@ -171,7 +180,8 @@ function friendlyError(err) {
     if (status === 401) return 'Your session has expired. Sign in again to continue.';
     if (status === 403) return 'Only HR administrators can create employee records.';
     if (status === 400) return 'Some information was not accepted. Check the fields and try again.';
-    if (status === 409 || status === 500) return 'The employee could not be added. The email address may already belong to another employee.';
+    if (status === 409) return 'Another employee already uses this email address. Enter a different email.';
+    if (status === 500) return 'The employee could not be added. Refresh the page and try again.';
 
     return 'The employee could not be added. Check your connection and try again.';
 }
