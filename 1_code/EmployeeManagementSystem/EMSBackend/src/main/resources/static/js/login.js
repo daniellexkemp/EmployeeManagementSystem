@@ -83,11 +83,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         messageEl.style.display = 'block';
     }
 
+    
     function redirectForRole(role) {
-        if (role === 'MANAGER' || role === 'HR_ADMIN') {
-            window.location.replace('manager_approvals.html');
-        } else {
-            window.location.replace('index.html');
-        }
+        window.location.replace('index.html');
     }
 });
