@@ -11,17 +11,24 @@
 
 <div class="header">
   <strong>Employee Management System</strong>
-  <span id="currentUser"></span>
+  <div class="header-actions">
+    <span id="currentUser"></span>
+    <button type="button" class="logout-btn" id="logoutBtn">
+      Logout
+    </button>
+  </div>
 </div>
 
 <nav>
   <a href="index.html">Dashboard</a>
-  <a href="employees.html">Employee Directory</a>
+  <a href="employees.html" id="employeeDirectoryLink" hidden>Employee Directory</a>
   <a href="timeoff_employee.html" class="active">Time-Off Requests</a>
-  <a href="manager_approvals.html">Manager Approvals</a>
-  <a href="onboarding.html">Onboarding</a>
-  <a href="user_access.html">User Access</a>
+  <a href="manager_approvals.html" id="managerApprovalsLink" hidden>Manager Approvals</a>
+  <a href="timeoff_report.html" id="timeOffReportLink" hidden>Time-Off Report</a>
+  <a href="onboarding.html" id="onboardingLink" hidden>Onboarding</a>
+  <a href="user_access.html" id="userAccessLink" hidden>User Access</a>
   <a href="audit_log.html" id="auditLogLink" hidden>Audit Log</a>
+  <a href="profile.html">Profile</a>
 </nav>
 
 <main>
