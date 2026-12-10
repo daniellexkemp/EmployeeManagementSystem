@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!(await requireAuth())) return;
 
     displayCurrentUser();
+    configureRoleNavigation();
 
     document.getElementById("submitRequestBtn")
         .addEventListener("click", submitRequest);
@@ -16,6 +17,24 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     await loadRequests();
 });
+
+function configureRoleNavigation() {
+
+    document.getElementById("employeeDirectoryLink").hidden =
+        !hasRole("MANAGER", "HR_ADMIN", "SYS_ADMIN");
+
+    document.getElementById("managerApprovalsLink").hidden =
+        !hasRole("MANAGER", "HR_ADMIN");
+
+    document.getElementById("timeOffReportLink").hidden =
+        !hasRole("HR_ADMIN");
+
+    document.getElementById("onboardingLink").hidden =
+        !hasRole("HR_ADMIN", "SYS_ADMIN");
+
+    document.getElementById("userAccessLink").hidden =
+        !hasRole("HR_ADMIN", "SYS_ADMIN");
+}
 
 async function submitRequest() {
 

@@ -1,3 +1,4 @@
+
 package com.employeemanagement.service;
 
 import com.employeemanagement.model.Employee;
@@ -11,9 +12,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class TimeOffService {
+
+    // Supported leave types for employee time-off submissions.
+    private static final Set<String> VALID_LEAVE_TYPES =
+            Set.of("VACATION", "SICK", "PERSONAL");
 
     private final TimeOffRepository timeOffRepository;
     private final EmployeeRepository employeeRepository;
@@ -39,8 +46,18 @@ public class TimeOffService {
             throw new IllegalArgumentException("Leave type is required.");
         }
 
+        // Normalize and validate the leave type before saving.
+        String normalizedLeaveType =
+                leaveType.trim().toUpperCase(Locale.ROOT);
+
+        if (!VALID_LEAVE_TYPES.contains(normalizedLeaveType)) {
+            throw new IllegalArgumentException(
+                    "Invalid leave type. Allowed values are VACATION, SICK, and PERSONAL.");
+        }
+
         if (startDate == null || endDate == null) {
-            throw new IllegalArgumentException("Start date and end date are required.");
+            throw new IllegalArgumentException(
+                    "Start date and end date are required.");
         }
 
         if (endDate.isBefore(startDate)) {
@@ -54,7 +71,7 @@ public class TimeOffService {
 
         TimeOffRequest request = new TimeOffRequest(
                 employee,
-                leaveType,
+                normalizedLeaveType,
                 startDate,
                 endDate,
                 reason
@@ -80,7 +97,7 @@ public class TimeOffService {
                 .map(TimeOffRequestResponse::from)
                 .toList();
     }
-    
+
     // Retrieve all time-off requests for HR reporting (REQ-12).
     @Transactional(readOnly = true)
     public List<TimeOffRequestResponse> getAllRequestsForReport() {

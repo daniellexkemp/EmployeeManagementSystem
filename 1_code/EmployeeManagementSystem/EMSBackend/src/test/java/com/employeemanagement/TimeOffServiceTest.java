@@ -1,4 +1,3 @@
-
 package com.employeemanagement;
 
 import com.employeemanagement.model.Employee;
@@ -59,7 +58,7 @@ public class TimeOffServiceTest {
         );
 
         assertEquals("PENDING", response.status());
-        assertEquals("Vacation", response.leaveType());
+        assertEquals("VACATION", response.leaveType());
         assertEquals("Alex Employee", response.employeeName());
         assertEquals(new BigDecimal("3"), response.daysRequested());
 
@@ -195,5 +194,159 @@ public class TimeOffServiceTest {
                 timeOffService.getRequestsForEmployee(99L));
 
         verifyNoInteractions(timeOffRepository);
+    }
+
+    // Assignment 11: Additional backend leave type validation tests.
+
+    @Test
+    void nullLeaveTypeIsRejected() {
+        IllegalArgumentException exception =
+                assertThrows(IllegalArgumentException.class, () ->
+                        timeOffService.submitRequest(
+                                1L, null,
+                                LocalDate.of(2027, 2, 15),
+                                LocalDate.of(2027, 2, 16),
+                                "Validation testing"
+                        ));
+
+        assertEquals("Leave type is required.",
+                exception.getMessage());
+
+        verifyNoInteractions(timeOffRepository);
+    }
+
+    @Test
+    void whitespaceOnlyLeaveTypeIsRejected() {
+        IllegalArgumentException exception =
+                assertThrows(IllegalArgumentException.class, () ->
+                        timeOffService.submitRequest(
+                                1L, "   ",
+                                LocalDate.of(2027, 2, 15),
+                                LocalDate.of(2027, 2, 16),
+                                "Validation testing"
+                        ));
+
+        assertEquals("Leave type is required.",
+                exception.getMessage());
+
+        verifyNoInteractions(timeOffRepository);
+    }
+
+    @Test
+    void unsupportedLeaveTypeIsRejected() {
+        IllegalArgumentException exception =
+                assertThrows(IllegalArgumentException.class, () ->
+                        timeOffService.submitRequest(
+                                1L, "INVALID",
+                                LocalDate.of(2027, 2, 15),
+                                LocalDate.of(2027, 2, 16),
+                                "Validation testing"
+                        ));
+
+        assertEquals(
+                "Invalid leave type. Allowed values are VACATION, SICK, and PERSONAL.",
+                exception.getMessage());
+
+        verifyNoInteractions(timeOffRepository);
+    }
+
+    @Test
+    void unsupportedUnpaidLeaveTypeIsRejected() {
+        IllegalArgumentException exception =
+                assertThrows(IllegalArgumentException.class, () ->
+                        timeOffService.submitRequest(
+                                1L, "UNPAID",
+                                LocalDate.of(2027, 2, 15),
+                                LocalDate.of(2027, 2, 16),
+                                "Validation testing"
+                        ));
+
+        assertEquals(
+                "Invalid leave type. Allowed values are VACATION, SICK, and PERSONAL.",
+                exception.getMessage());
+
+        verifyNoInteractions(timeOffRepository);
+    }
+
+    @Test
+    void lowercaseLeaveTypeIsNormalized() {
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(timeOffRepository.save(any(TimeOffRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        TimeOffRequestResponse response = timeOffService.submitRequest(
+                1L, "sick",
+                LocalDate.of(2027, 2, 15),
+                LocalDate.of(2027, 2, 16),
+                "Validation testing"
+        );
+
+        assertEquals("SICK", response.leaveType());
+
+        verify(timeOffRepository).save(any(TimeOffRequest.class));
+    }
+
+    @Test
+    void leaveTypeWithSurroundingWhitespaceIsNormalized() {
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(timeOffRepository.save(any(TimeOffRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        TimeOffRequestResponse response = timeOffService.submitRequest(
+                1L, "  personal  ",
+                LocalDate.of(2027, 2, 15),
+                LocalDate.of(2027, 2, 16),
+                "Validation testing"
+        );
+
+        assertEquals("PERSONAL", response.leaveType());
+
+        verify(timeOffRepository).save(any(TimeOffRequest.class));
+    }
+
+    @Test
+    void allSupportedLeaveTypesAreAccepted() {
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(timeOffRepository.save(any(TimeOffRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        for (String leaveType : List.of("VACATION", "SICK", "PERSONAL")) {
+
+            TimeOffRequestResponse response = timeOffService.submitRequest(
+                    1L, leaveType,
+                    LocalDate.of(2027, 2, 15),
+                    LocalDate.of(2027, 2, 16),
+                    "Validation testing"
+            );
+
+            assertEquals(leaveType, response.leaveType());
+            assertEquals("PENDING", response.status());
+            assertEquals(new BigDecimal("2"), response.daysRequested());
+        }
+
+        verify(timeOffRepository, times(3))
+                .save(any(TimeOffRequest.class));
+    }
+
+    @Test
+    void invalidLeaveTypeDoesNotReachPersistence() {
+        assertThrows(IllegalArgumentException.class, () ->
+                timeOffService.submitRequest(
+                        1L, "UNKNOWN",
+                        LocalDate.of(2027, 2, 15),
+                        LocalDate.of(2027, 2, 16),
+                        "Validation testing"
+                ));
+
+        verifyNoInteractions(employeeRepository);
+
+        verify(timeOffRepository, never())
+                .save(any(TimeOffRequest.class));
     }
 }
