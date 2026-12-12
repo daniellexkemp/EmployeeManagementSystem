@@ -8,9 +8,11 @@ import com.employeemanagement.service.AuditService;
 import com.employeemanagement.service.AuthService;
 import com.employeemanagement.service.DuplicateEmailException;
 import com.employeemanagement.service.EmployeeService;
+import com.employeemanagement.service.InvalidManagerException;
 
 import jakarta.validation.Valid;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -286,6 +288,37 @@ public class EmployeeController {
                 .body(Map.of(
                         "status", 409,
                         "message", ex.getMessage()
+                ));
+    }
+
+    // Returns 400 Bad Request when the selected manager is not valid
+    @ExceptionHandler(InvalidManagerException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidManager(
+            InvalidManagerException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "status", 400,
+                        "message", ex.getMessage()
+                ));
+    }
+
+    // Returns 409 Conflict when the database rejects a duplicate email
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataConflict(
+            DataIntegrityViolationException ex) {
+
+        String detail = ex.getMostSpecificCause().getMessage();
+        String message = detail != null && detail.contains("uk_employee_email")
+                ? "Another employee already uses this email address. Enter a different email."
+                : "The record could not be saved because it conflicts with existing data.";
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "status", 409,
+                        "message", message
                 ));
     }
 }

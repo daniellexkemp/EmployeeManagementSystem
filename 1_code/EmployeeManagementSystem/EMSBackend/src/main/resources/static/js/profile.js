@@ -1,4 +1,3 @@
-
 // Employee self-service profile management.
 
 let originalEmployee = null;
@@ -78,8 +77,27 @@ async function saveProfile(event) {
 
     } catch (error) {
         console.error('Error updating employee profile:', error);
-        message.textContent = 'Unable to update employee profile.';
+        message.textContent = profileErrorMessage(error);
     }
+}
+
+// Show a clear message when the profile cannot be saved.
+function profileErrorMessage(error) {
+    let status = null;
+    const text = error && error.message ? error.message : '';
+
+    try {
+        status = JSON.parse(text).status || null;
+    } catch (_) {
+        const match = text.match(/status (\d{3})/);
+        if (match) status = Number(match[1]);
+    }
+
+    if (status === 409) return 'Another employee already uses this email address. Enter a different email.';
+    if (status === 400) return 'Enter a valid email address and phone number.';
+    if (status === 401) return 'Your session has expired. Sign in again to continue.';
+
+    return 'Unable to update employee profile.';
 }
 
 // Restore the original contact information.

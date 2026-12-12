@@ -1,4 +1,3 @@
-
 package com.employeemanagement.config;
 
 import com.employeemanagement.model.Users;
@@ -40,15 +39,23 @@ public class CurrentRoleFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication != null
-            && authentication.isAuthenticated()
-            && !(authentication instanceof AnonymousAuthenticationToken)
-            && authentication.getPrincipal() instanceof String username) {
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)
+                && authentication.getPrincipal() instanceof String username) {
 
             Optional<Users> userOptional =
                     userRepository.findByUsername(username);
 
+            // Access is denied when the employee's status is missing or deactivated
+            boolean employeeCanContinue = userRepository
+                    .findEmploymentStatusByUsername(username)
+                    .map(status -> !status.isBlank()
+                            && !"DEACTIVATED".equalsIgnoreCase(status))
+                    .orElse(false);
+
             if (userOptional.isEmpty()
-                    || !userOptional.get().isEnabled()) {
+                    || !userOptional.get().isEnabled()
+                    || !employeeCanContinue) {
 
                 SecurityContextHolder.clearContext();
 

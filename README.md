@@ -158,9 +158,10 @@ These counts describe the initial demonstration data. They change as the applica
 
 On the first start, Spring Boot (Hibernate) automatically creates the `audit_log` table. No manual schema changes are required.
 
-The seed also adds a unique constraint (`uk_employee_email`) so that no two employees can share an email address. If your database was created before this constraint was added, run this once in MySQL Workbench:
+The seed also requires every employee to have an email address and adds a unique constraint (`uk_employee_email`) so that no two employees can share one. If your database was created before these rules were added, run this once in MySQL Workbench:
 
 ```sql
+ALTER TABLE ems_db.employee MODIFY email varchar(255) NOT NULL;
 ALTER TABLE ems_db.employee ADD CONSTRAINT uk_employee_email UNIQUE (email);
 ```
 
