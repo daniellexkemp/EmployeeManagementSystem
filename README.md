@@ -257,7 +257,9 @@ The main accounts for testing each role are:
 | `testmanager` | `Demo2026!` | MANAGER | Morgan Manager |
 | `testemployee` | `Demo2026!` | EMPLOYEE | Alex Employee |
 
-All three accounts use the same demonstration password and are included in `EMSBackend/database/ems_db_demo_seed.sql`.
+All demonstration accounts use the same demonstration password and are included in `EMSBackend/database/ems_db_demo_seed.sql`.
+
+**Note:** The `normawallis1` account (Norma Wallis) is intentionally disabled in the seed and cannot sign in. The other 13 accounts can sign in.
 
 To sign in, open `http://localhost:8080/assets/login.html`, enter one of the usernames and the demonstration password, and sign in to access the functionality available to that role.
 
@@ -269,9 +271,9 @@ To sign in, open `http://localhost:8080/assets/login.html`, enter one of the use
 
 1. Sign in as `testadmin` (Taylor Admin).
 2. Open **Onboarding**.
-3. Create a new fictional employee using the required form fields, and optionally select a manager.
+3. Create a new fictional employee using the required form fields, and select **Morgan Manager** as the manager. This is required for step 11.
 4. Submit the form and confirm the successful onboarding message.
-5. Open the **Employee Directory** and locate the new employee.
+5. Select **View employee** in the success message. The Employee Directory opens with the new employee's details already displayed.
 6. Select **Edit**, change a field such as the job title, and save.
 7. Refresh the page and confirm the employee and the edited value remain.
 8. Open **Profile**, update an editable contact field such as the phone number, and save.
@@ -281,7 +283,10 @@ To sign in, open `http://localhost:8080/assets/login.html`, enter one of the use
 
 **Expected result:** The new employee appears in the directory, the edit is saved, the administrator's contact change remains visible after refreshing, and Morgan Manager sees the new employee in a read-only directory.
 
-**Note:** Creating a new employee does not automatically create a login account for that employee.
+**Notes:**
+
+- Each employee must have a unique email address. Onboarding, editing, or updating a profile with an email that already belongs to another employee is rejected. Onboarding and Edit show the message "Another employee already uses this email address. Enter a different email."
+- Creating a new employee does not automatically create a login account for that employee.
 
 ## 8. Demonstration Workflow 2: Employee Time-Off Request and Manager Approval
 
@@ -362,7 +367,7 @@ The following checks were completed:
 - The SQL seed imported successfully into an empty schema.
 - The database contained the expected initial sample records.
 - Spring Boot connected to the schema, created the `audit_log` table, and started on port 8080.
-- All demonstration accounts could sign in, except the intentionally disabled normawallis1.
+- All demonstration accounts could sign in, except the intentionally disabled `normawallis1`.
 - Employee records appeared in the directory after refreshing.
 - Sign-ins and failed sign-ins were recorded in the audit log.
 - Only the HR administrator could open the audit log; the manager and employee accounts received `403 Forbidden`.
