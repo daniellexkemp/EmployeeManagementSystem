@@ -55,8 +55,8 @@ public class EmployeeService {
         }
         if (supervisorId != null) {
             Employee supervisor = repository.findById(supervisorId)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "Supervisor not found: " + supervisorId));
+                    .orElseThrow(() -> new InvalidManagerException(
+                            "The selected manager does not exist."));
 
             boolean validSupervisor = userRepository
                     .findByRoleAndEnabledTrue("MANAGER")
@@ -65,8 +65,8 @@ public class EmployeeService {
                             && supervisorId.equals(user.getEmployee().getId()));
 
             if (!validSupervisor) {
-                throw new IllegalArgumentException(
-                        "Selected supervisor must have an enabled MANAGER account.");
+                throw new InvalidManagerException(
+                        "The selected manager must have an enabled manager account.");
             }
 
             employee.setManager(supervisor);

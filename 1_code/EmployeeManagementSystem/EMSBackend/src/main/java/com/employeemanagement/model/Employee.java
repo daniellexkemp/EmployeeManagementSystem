@@ -4,11 +4,13 @@
  */
 package com.employeemanagement.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.FetchType;
@@ -17,7 +19,13 @@ import jakarta.validation.constraints.NotBlank;
 
 
 @Entity
-@Table(name = "employee")
+@Table(
+        name = "employee",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_employee_email",
+                columnNames = "email"
+        )
+)
 public class Employee {
 
     @Id
@@ -30,10 +38,11 @@ public class Employee {
     private String lastName;
     @NotBlank(message = "Email is required.")
     @Email(message = "Email must be in a valid format.")
+    @Column(nullable = false)
     private String email;
     @NotBlank(message = "Phone number is required.")
     private String phone;
-    @NotBlank(message = "Deparmtent is required.")
+    @NotBlank(message = "Department is required.")
     private String department;
     @NotBlank(message = "Job title is required.")
     private String jobTitle;
@@ -70,10 +79,10 @@ public class Employee {
     public String getEmploymentStatus() { return employmentStatus; }
     public void setEmploymentStatus(String employmentStatus) { this.employmentStatus = employmentStatus; }
     public Employee getManager() {
-    return manager;
-}
+        return manager;
+    }
 
-public void setManager(Employee manager) {
-    this.manager = manager;
-}
+    public void setManager(Employee manager) {
+        this.manager = manager;
+    }
 }

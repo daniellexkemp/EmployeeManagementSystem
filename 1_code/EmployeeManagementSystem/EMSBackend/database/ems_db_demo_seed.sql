@@ -31,16 +31,17 @@ USE `ems_db`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `employee` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `department` varchar(255) DEFAULT NULL,
-  `email` varchar(255) DEFAULT NULL,
-  `employment_status` varchar(255) DEFAULT NULL,
-  `first_name` varchar(255) DEFAULT NULL,
-  `job_title` varchar(255) DEFAULT NULL,
-  `last_name` varchar(255) DEFAULT NULL,
-  `phone` varchar(255) DEFAULT NULL,
-  `manager_id` bigint DEFAULT NULL,
-  PRIMARY KEY (`id`)
+                            `id` bigint NOT NULL AUTO_INCREMENT,
+                            `department` varchar(255) DEFAULT NULL,
+                            `email` varchar(255) DEFAULT NULL,
+                            `employment_status` varchar(255) DEFAULT NULL,
+                            `first_name` varchar(255) DEFAULT NULL,
+                            `job_title` varchar(255) DEFAULT NULL,
+                            `last_name` varchar(255) DEFAULT NULL,
+                            `phone` varchar(255) DEFAULT NULL,
+                            `manager_id` bigint DEFAULT NULL,
+                            PRIMARY KEY (`id`),
+                            UNIQUE KEY `uk_employee_email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -62,23 +63,23 @@ UNLOCK TABLES;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `time_off_request` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `days_requested` decimal(38,2) DEFAULT NULL,
-  `decided_at` datetime(6) DEFAULT NULL,
-  `decision_note` varchar(1000) DEFAULT NULL,
-  `end_date` date NOT NULL,
-  `leave_type` varchar(255) NOT NULL,
-  `reason` varchar(1000) DEFAULT NULL,
-  `start_date` date NOT NULL,
-  `status` varchar(255) NOT NULL,
-  `submitted_at` datetime(6) DEFAULT NULL,
-  `decided_by` bigint DEFAULT NULL,
-  `employee_id` bigint NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `FK1rfqu7gwwciamcw3qckryv5gp` (`decided_by`),
-  KEY `FK1j0nkcyyhyqy6qdo37hf0fan3` (`employee_id`),
-  CONSTRAINT `FK1j0nkcyyhyqy6qdo37hf0fan3` FOREIGN KEY (`employee_id`) REFERENCES `employee` (`id`),
-  CONSTRAINT `FK1rfqu7gwwciamcw3qckryv5gp` FOREIGN KEY (`decided_by`) REFERENCES `employee` (`id`)
+                                    `id` bigint NOT NULL AUTO_INCREMENT,
+                                    `days_requested` decimal(38,2) DEFAULT NULL,
+                                    `decided_at` datetime(6) DEFAULT NULL,
+                                    `decision_note` varchar(1000) DEFAULT NULL,
+                                    `end_date` date NOT NULL,
+                                    `leave_type` varchar(255) NOT NULL,
+                                    `reason` varchar(1000) DEFAULT NULL,
+                                    `start_date` date NOT NULL,
+                                    `status` varchar(255) NOT NULL,
+                                    `submitted_at` datetime(6) DEFAULT NULL,
+                                    `decided_by` bigint DEFAULT NULL,
+                                    `employee_id` bigint NOT NULL,
+                                    PRIMARY KEY (`id`),
+                                    KEY `FK1rfqu7gwwciamcw3qckryv5gp` (`decided_by`),
+                                    KEY `FK1j0nkcyyhyqy6qdo37hf0fan3` (`employee_id`),
+                                    CONSTRAINT `FK1j0nkcyyhyqy6qdo37hf0fan3` FOREIGN KEY (`employee_id`) REFERENCES `employee` (`id`),
+                                    CONSTRAINT `FK1rfqu7gwwciamcw3qckryv5gp` FOREIGN KEY (`decided_by`) REFERENCES `employee` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -100,16 +101,16 @@ UNLOCK TABLES;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `users` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `is_enabled` bit(1) NOT NULL,
-  `password_hash` varchar(255) NOT NULL,
-  `role` varchar(30) NOT NULL,
-  `username` varchar(60) NOT NULL,
-  `employee_id` bigint NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `UKr43af9ap4edm43mmtq01oddj6` (`username`),
-  UNIQUE KEY `UKd1s31g1a7ilra77m65xmka3ei` (`employee_id`),
-  CONSTRAINT `FKfndbe67uw6silwqnlyudtwqmo` FOREIGN KEY (`employee_id`) REFERENCES `employee` (`id`)
+                         `id` bigint NOT NULL AUTO_INCREMENT,
+                         `is_enabled` bit(1) NOT NULL,
+                         `password_hash` varchar(255) NOT NULL,
+                         `role` varchar(30) NOT NULL,
+                         `username` varchar(60) NOT NULL,
+                         `employee_id` bigint NOT NULL,
+                         PRIMARY KEY (`id`),
+                         UNIQUE KEY `UKr43af9ap4edm43mmtq01oddj6` (`username`),
+                         UNIQUE KEY `UKd1s31g1a7ilra77m65xmka3ei` (`employee_id`),
+                         CONSTRAINT `FKfndbe67uw6silwqnlyudtwqmo` FOREIGN KEY (`employee_id`) REFERENCES `employee` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
