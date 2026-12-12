@@ -67,6 +67,8 @@ class AuditControllerSecurityTest {
 
         when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
+        when(userRepository.findEmploymentStatusByUsername(username))
+                .thenReturn(Optional.of("ACTIVE"));
     }
 
     @Test
@@ -182,6 +184,38 @@ class AuditControllerSecurityTest {
                                         "demoted", null,
                                         List.of(new SimpleGrantedAuthority("HR_ADMIN"))))))
                 .andExpect(status().isForbidden());
+
+        verifyNoInteractions(auditService);
+    }
+
+    @Test
+    void deactivatedEmployeeIsDenied() throws Exception {
+        mockUser("former", "HR_ADMIN");
+        when(userRepository.findEmploymentStatusByUsername("former"))
+                .thenReturn(Optional.of("DEACTIVATED"));
+
+        mockMvc.perform(get("/api/audit-log")
+                        .with(authentication(
+                                new UsernamePasswordAuthenticationToken(
+                                        "former", null,
+                                        List.of(new SimpleGrantedAuthority("HR_ADMIN"))))))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(auditService);
+    }
+
+    @Test
+    void missingEmploymentStatusIsDenied() throws Exception {
+        mockUser("unknown", "HR_ADMIN");
+        when(userRepository.findEmploymentStatusByUsername("unknown"))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/api/audit-log")
+                        .with(authentication(
+                                new UsernamePasswordAuthenticationToken(
+                                        "unknown", null,
+                                        List.of(new SimpleGrantedAuthority("HR_ADMIN"))))))
+                .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(auditService);
     }

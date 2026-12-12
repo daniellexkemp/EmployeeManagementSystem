@@ -31,17 +31,17 @@ USE `ems_db`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `employee` (
-                            `id` bigint NOT NULL AUTO_INCREMENT,
-                            `department` varchar(255) DEFAULT NULL,
-                            `email` varchar(255) DEFAULT NULL,
-                            `employment_status` varchar(255) DEFAULT NULL,
-                            `first_name` varchar(255) DEFAULT NULL,
-                            `job_title` varchar(255) DEFAULT NULL,
-                            `last_name` varchar(255) DEFAULT NULL,
-                            `phone` varchar(255) DEFAULT NULL,
-                            `manager_id` bigint DEFAULT NULL,
-                            PRIMARY KEY (`id`),
-                            UNIQUE KEY `uk_employee_email` (`email`)
+                                    `id` bigint NOT NULL AUTO_INCREMENT,
+                                    `department` varchar(255) DEFAULT NULL,
+                                    `email` varchar(255) NOT NULL,
+                                    `employment_status` varchar(255) DEFAULT NULL,
+                                    `first_name` varchar(255) DEFAULT NULL,
+                                    `job_title` varchar(255) DEFAULT NULL,
+                                    `last_name` varchar(255) DEFAULT NULL,
+                                    `phone` varchar(255) DEFAULT NULL,
+                                    `manager_id` bigint DEFAULT NULL,
+                                    PRIMARY KEY (`id`),
+                                    UNIQUE KEY `uk_employee_email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

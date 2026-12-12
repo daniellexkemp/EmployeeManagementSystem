@@ -167,7 +167,7 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    // Deactivated employees cannot sign in
+    // Only employees with a known, non-deactivated status can sign in
     private boolean canSignIn(Users user) {
 
         if (user == null || !user.isEnabled()) {
@@ -176,9 +176,15 @@ public class AuthService {
 
         Employee employee = user.getEmployee();
 
-        return employee != null
-                && !"DEACTIVATED".equalsIgnoreCase(
-                employee.getEmploymentStatus());
+        if (employee == null) {
+            return false;
+        }
+
+        String status = employee.getEmploymentStatus();
+
+        return status != null
+                && !status.isBlank()
+                && !"DEACTIVATED".equalsIgnoreCase(status);
     }
 
     private CurrentUser toCurrentUser(Users user) {

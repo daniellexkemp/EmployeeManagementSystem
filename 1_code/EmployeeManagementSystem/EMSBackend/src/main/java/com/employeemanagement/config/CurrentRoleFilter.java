@@ -46,15 +46,16 @@ public class CurrentRoleFilter extends OncePerRequestFilter {
             Optional<Users> userOptional =
                     userRepository.findByUsername(username);
 
-            // Deactivated employees cannot keep using the application
-            boolean employeeDeactivated = userRepository
+            // Access is denied when the employee's status is missing or deactivated
+            boolean employeeCanContinue = userRepository
                     .findEmploymentStatusByUsername(username)
-                    .map("DEACTIVATED"::equalsIgnoreCase)
+                    .map(status -> !status.isBlank()
+                            && !"DEACTIVATED".equalsIgnoreCase(status))
                     .orElse(false);
 
             if (userOptional.isEmpty()
                     || !userOptional.get().isEnabled()
-                    || employeeDeactivated) {
+                    || !employeeCanContinue) {
 
                 SecurityContextHolder.clearContext();
 
