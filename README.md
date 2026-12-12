@@ -158,6 +158,12 @@ These counts describe the initial demonstration data. They change as the applica
 
 On the first start, Spring Boot (Hibernate) automatically creates the `audit_log` table. No manual schema changes are required.
 
+The seed also adds a unique constraint (`uk_employee_email`) so that no two employees can share an email address. If your database was created before this constraint was added, run this once in MySQL Workbench:
+
+```sql
+ALTER TABLE ems_db.employee ADD CONSTRAINT uk_employee_email UNIQUE (email);
+```
+
 The seed already includes manager assignments in `employee.manager_id`. Every employee except Taylor Admin has an assigned manager, so a manager's Employee Directory shows their assigned employees right away. For example, Morgan Manager sees Alex Employee, Tabby Watkins, and Demonstration Employee.
 
 ## 3. Configure Database Connectivity
@@ -285,7 +291,8 @@ To sign in, open `http://localhost:8080/assets/login.html`, enter one of the use
 
 **Notes:**
 
-- Each employee must have a unique email address. Onboarding, editing, or updating a profile with an email that already belongs to another employee is rejected. Onboarding and Edit show the message "Another employee already uses this email address. Enter a different email."
+- Each employee must have a unique email address. Onboarding, editing, or updating a profile with an email that already belongs to another employee is rejected with a message explaining that another employee already uses the email address.
+- A deactivated employee cannot sign in or continue using the application. Reactivating the employee restores their access.
 - Creating a new employee does not automatically create a login account for that employee.
 
 ## 8. Demonstration Workflow 2: Employee Time-Off Request and Manager Approval
@@ -348,6 +355,7 @@ The test suite includes:
 | `ContactUpdateRequestValidationTest` | Employee contact field validation |
 | `TimeOffServiceTest` | Time-off submission rules and date validation |
 | `TimeOffReportControllerTest` | Time-Off Report access by role |
+| `TimeOffSubmissionControllerTest` | Time-off submission validation and responses |
 | `audit/AuditControllerSecurityTest` | Audit log access restricted to HR administrators |
 | `audit/AuditServiceTest` | Audit entry recording, search, and failure handling |
 | `EmployeeManagementSystemApplicationTests` | Application context startup |
