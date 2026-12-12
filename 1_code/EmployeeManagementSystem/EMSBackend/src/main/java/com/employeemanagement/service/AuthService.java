@@ -1,4 +1,3 @@
-
 package com.employeemanagement.service;
 
 import com.employeemanagement.model.CurrentUser;
@@ -48,10 +47,10 @@ public class AuthService {
 
         Users user = userOpt.get();
 
-        if (!user.isEnabled()
+        if (!canSignIn(user)
                 || !passwordEncoder.matches(
-                        request.password(),
-                        user.getPasswordHash())) {
+                request.password(),
+                user.getPasswordHash())) {
             return null;
         }
 
@@ -66,7 +65,7 @@ public class AuthService {
         }
 
         return userRepository.findByUsername(username)
-                .filter(Users::isEnabled)
+                .filter(this::canSignIn)
                 .map(this::toCurrentUser)
                 .orElse(null);
     }
@@ -75,7 +74,7 @@ public class AuthService {
     public Long getUserIdByUsername(String username) {
 
         return userRepository.findByUsername(username)
-                .filter(Users::isEnabled)
+                .filter(this::canSignIn)
                 .map(Users::getId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
@@ -95,7 +94,7 @@ public class AuthService {
 
             throw new IllegalArgumentException(
                     "Username and a password of at least "
-                    + "6 characters are required");
+                            + "6 characters are required");
         }
 
         if (employeeId == null) {
@@ -108,9 +107,9 @@ public class AuthService {
                     "Username already exists: " + username);
         }
         if (userRepository.existsByEmployee_Id(employeeId)) {
-    throw new IllegalArgumentException(
-            "Employee " + employeeId
-            + " already has a user account");
+            throw new IllegalArgumentException(
+                    "Employee " + employeeId
+                            + " already has a user account");
         }
 
         Employee employee = employeeRepository.findById(employeeId)
@@ -148,8 +147,8 @@ public class AuthService {
 
         if (oldPassword == null
                 || !passwordEncoder.matches(
-                        oldPassword,
-                        user.getPasswordHash())) {
+                oldPassword,
+                user.getPasswordHash())) {
 
             throw new IllegalArgumentException(
                     "Current password is incorrect");
@@ -166,6 +165,20 @@ public class AuthService {
                 passwordEncoder.encode(newPassword));
 
         userRepository.save(user);
+    }
+
+    // Deactivated employees cannot sign in
+    private boolean canSignIn(Users user) {
+
+        if (user == null || !user.isEnabled()) {
+            return false;
+        }
+
+        Employee employee = user.getEmployee();
+
+        return employee != null
+                && !"DEACTIVATED".equalsIgnoreCase(
+                employee.getEmploymentStatus());
     }
 
     private CurrentUser toCurrentUser(Users user) {
